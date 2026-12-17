@@ -1,0 +1,24 @@
+# Exact core dependency pins for CRL7007 Project 5 (Python 3.12.3).
+# PyTorch and torchcodec use non-PyPI local version labels, so both
+# PyTorch indexes are supplied below. Example:
+#   pip install --no-cache-dir -r requirements.txt
+#
+# torch 2.11.0+cu128 matches the validated CUDA 12.8 / RTX A6000 environment.
+# torchcodec 0.17.0+cpu is required because the PyPI 0.17.0 wheel is a CUDA 13
+# build and fails to import against torch cu128 (missing libnvrtc.so.13).
+--extra-index-url https://download.pytorch.org/whl/cu128
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==2.11.0+cu128
+torchaudio==2.11.0+cu128
+torchcodec==0.17.0+cpu
+
+transformers==5.22.2
+peft==0.21.2
+accelerate==1.15.0
+datasets==5.2.0
+numpy==2.5.4
+PyYAML==6.0.3
+
+# Caption evaluation (PTB tokenization also requires Java on PATH).
+pycocoevalcap==1.2

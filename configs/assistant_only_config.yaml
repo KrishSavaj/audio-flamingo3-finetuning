@@ -1,0 +1,71 @@
+# AudioCaps follow-up with assistant-only labels and an early checkpoint schedule.
+
+seed: 42  # reproducibility addition; not specified by the tutorial
+
+model:
+  id: nvidia/audio-flamingo-3-hf
+  revision: 7d4bae64ee29878af6504ae6f6bb3e40492838ad
+  dtype: bfloat16
+  device_map: auto
+
+dataset:
+  id: OpenSound/AudioCaps
+  revision: b29b3243d6ce49c2cd0d48d4b5f0701ae7969ded
+  split: train
+  test_split: test
+  train_examples: 1000
+  eval_examples: 100
+  sampling_rate: 16000
+  instruction: "Describe the audio."
+  assistant_only_labels: true
+
+lora:
+  r: 16
+  lora_alpha: 32
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  lora_dropout: 0.05
+  bias: "none"
+  task_type: CAUSAL_LM
+
+training:
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-5
+  max_steps: 125
+  bf16: true
+  logging_steps: 10
+  eval_steps: 25
+  save_steps: 25
+  save_total_limit: 2
+  save_only_model: false
+  load_best_model_at_end: true
+  metric_for_best_model: eval_loss
+  greater_is_better: false
+  eval_strategy: steps
+  save_strategy: steps
+  remove_unused_columns: false
+  dataloader_num_workers: 0
+  gradient_checkpointing: true
+  report_to: "none"
+
+evaluation:
+  max_new_tokens: 100
+  # The tutorial's generate() call uses model defaults (greedy decoding).
+  do_sample: false
+  num_beams: 1
+
+paths:
+  # Large artifacts live on D: by project policy.
+  model_dir: /mnt/d/audio-llm/models/audio-flamingo-3-hf
+  checkpoint_dir: /mnt/d/audio-llm/experiments/assistant-only/checkpoints
+  output_dir: /mnt/d/audio-llm/experiments/assistant-only/outputs
+  cache_dir: /mnt/d/audio-llm/cache
+  reports_dir: /mnt/d/audio-llm/experiments/assistant-only/reports
